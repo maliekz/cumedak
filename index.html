@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah DataKu - Kampung KB Jember</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
+            pointer-events: none;
+            animation: float 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header Glassmorphism */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-container {
+            position: relative;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: translateX(-50%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::before {
+            width: 100%;
+        }
+
+        .nav-link:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white !important;
+            transform: translateY(-2px);
+        }
+        
+        /* Glass Cards with Enhanced Effects */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .glass-card:hover::before {
+            left: 100%;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        /* Animated Counter */
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 3.5rem;
+            line-height: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Section Headers */
+        .section-header {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .section-header::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 60px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 3px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                height: 0;
+            }
+            to {
+                height: 60px;
+            }
+        }
+
+        /* Chart Container Enhancement */
+        .chart-container {
+            position: relative;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border-radius: 16px;
+            margin-top: 16px;
+        }
+
+        /* Stat Badge */
+        .stat-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stat-badge:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            transform: scale(1.05);
+        }
+
+        /* Loading Animation */
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 0.5s ease-out 2s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .loading-text {
+            margin-top: 24px;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 600;
+            animation: fadeInOut 1.5s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Metric Cards */
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1), transparent);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: relative;
+            height: 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            background-size: 200% 100%;
+            border-radius: 10px;
+            animation: shimmer 2s linear infinite;
+            position: relative;
+            transition: width 1s ease-out;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: slide 1.5s ease-in-out infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Footer */
+        .glass-footer {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .stat-number {
+                font-size: 2.5rem;
+            }
+            
+            .section-header::before {
+                height: 40px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #764ba2, #667eea);
+        }
+
+        /* Floating animation for cards */
+        .float-animation {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Glow effect */
+        .glow {
+            box-shadow: 
+                0 0 20px rgba(102, 126, 234, 0.3),
+                0 0 40px rgba(118, 75, 162, 0.2);
+        }
+
+        /* Icon styles */
+        .icon-wrapper {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .title-with-accent {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 12px;
+        }
+
+        .title-with-accent::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loader"></div>
+        <p class="loading-text">Memuat Data Kependudukan...</p>
+    </div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <header class="glass-header sticky top-0 z-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                    <div class="logo-container flex items-center gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a3/Lambang-kabupaten-jember.png" 
+                             alt="Pemkab Jember" 
+                             class="h-14 w-14 rounded-full shadow-lg hover:scale-110 transition-transform duration-300">
+                        
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Logo_Kementerian_Kependudukan_dan_Pembangunan_Keluarga_-_BKKBN_%282024%29.svg" 
+                             alt="BKKBN" 
+                             class="h-14 w-14 rounded-lg shadow-lg hover:scale-110 transition-transform duration-300">
+                        
+                        <div class="text-left">
+                            <h1 class="text-xl lg:text-2xl font-bold gradient-text uppercase tracking-wide">
+                                Rumah Data Kependudukan
+                            </h1>
+                            <p class="text-xs lg:text-sm font-medium text-gray-600 mt-1">
+                                Kampung KB - Desa Cumedak, Kec. Sumberjambe
+                            </p>
+                        </div>
+                    </div>
+
+                    <nav class="flex flex-wrap justify-center gap-3">
+                        <a href="#kuantitas" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-gray-700">
+                            📊 Kuantitas
+                        </a>
+                        <a href="#kualitas" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-gray-700">
+                            🎓 Kualitas
+                        </a>
+                        <a href="#kb" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-gray-700">
+                            👨‍👩‍👧‍👦 KB & PUS
+                        </a>
+                        <a href="#pembangunan" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-gray-700">
+                            🏘️ Pembangunan
+                        </a>
+                        <a href="#indikator" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-gray-700">
+                            ⚠️ Stunting
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+            <!-- Hero Stats -->
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                <div class="glass-card p-8 float-animation" style="animation-delay: 0s">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-2">Total Penduduk</p>
+                            <h2 class="stat-number" id="totalPenduduk">0</h2>
+                            <p class="text-xs text-gray-500 mt-2">Jiwa</p>
+                        </div>
+                        <div class="icon-wrapper">
+                            <span class="text-2xl">👥</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar mt-4">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 float-animation" style="animation-delay: 0.1s">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-2">Kepala Keluarga</p>
+                            <h2 class="stat-number" id="totalKK">0</h2>
+                            <p class="text-xs text-gray-500 mt-2">KK</p>
+                        </div>
+                        <div class="icon-wrapper">
+                            <span class="text-2xl">🏠</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar mt-4">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 float-animation" style="animation-delay: 0.2s">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-2">Pasangan Usia Subur</p>
+                            <h2 class="stat-number" id="totalPUS">0</h2>
+                            <p class="text-xs text-gray-500 mt-2">PUS</p>
+                        </div>
+                        <div class="icon-wrapper">
+                            <span class="text-2xl">💑</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar mt-4">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 float-animation glow" style="animation-delay: 0.3s">
+                    <div class="flex items-start justify-between mb-4">
+                        <div>
+                            <p class="text-sm font-semibold text-red-600 uppercase tracking-wide mb-2">Risiko Stunting</p>
+                            <h2 class="stat-number" id="totalStunting" style="background: linear-gradient(135deg, #ef4444, #dc2626); -webkit-background-clip: text; background-clip: text;">0</h2>
+                            <p class="text-xs text-gray-500 mt-2">Keluarga</p>
+                        </div>
+                        <div class="icon-wrapper" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                            <span class="text-2xl">⚠️</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar mt-4" style="background: rgba(239, 68, 68, 0.1);">
+                        <div class="progress-fill" style="width: 45%; background: linear-gradient(90deg, #ef4444, #dc2626);"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kuantitas Section -->
+            <section id="kuantitas" class="mb-20 scroll-mt-24">
+                <div class="section-header">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-white title-with-accent">Data Kuantitas Penduduk</h2>
+                    <p class="text-white/80 mt-2 text-sm lg:text-base">Komposisi demografis masyarakat Desa Cumedak</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">
+                            Komposisi Jenis Kelamin
+                        </h3>
+                        <div class="chart-container h-[320px]">
+                            <canvas id="genderChart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mt-6">
+                            <div class="metric-card text-center">
+                                <div class="text-3xl font-bold gradient-text" id="lakiLaki">0</div>
+                                <div class="text-sm text-gray-600 mt-2 font-semibold">👨 Laki-laki</div>
+                            </div>
+                            <div class="metric-card text-center">
+                                <div class="text-3xl font-bold gradient-text" id="perempuan">0</div>
+                                <div class="text-sm text-gray-600 mt-2 font-semibold">👩 Perempuan</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">
+                            Kelompok Umur (Interval 5 Tahun)
+                        </h3>
+                        <div class="chart-container h-[320px]">
+                            <canvas id="ageChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kualitas Section -->
+            <section id="kualitas" class="mb-20 scroll-mt-24">
+                <div class="section-header">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-white title-with-accent">Data Kualitas Penduduk</h2>
+                    <p class="text-white/80 mt-2 text-sm lg:text-base">Tingkat pendidikan, pekerjaan, dan kesehatan masyarakat</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <div class="glass-card p-8">
+                        <h4 class="text-lg font-bold text-gray-800 mb-6 text-center">📚 Tingkat Pendidikan</h4>
+                        <div class="chart-container h-[240px]">
+                            <canvas id="eduChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 lg:col-span-2">
+                        <h4 class="text-lg font-bold text-gray-800 mb-6 text-center">💼 Jenis Pekerjaan Utama</h4>
+                        <div class="chart-container h-[280px]">
+                            <canvas id="jobChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8">
+                    <h4 class="text-xl font-bold text-gray-800 mb-6">🏥 Status Kesehatan & Jaminan</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="metric-card text-center glow">
+                            <div class="text-5xl font-bold gradient-text mb-2">
+                                <span id="bpjsPercent">0</span>%
+                            </div>
+                            <div class="text-sm text-gray-600 font-semibold">Memiliki BPJS/KIS</div>
+                            <div class="progress-bar mt-4">
+                                <div class="progress-fill" id="bpjsBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-card text-center">
+                            <div class="text-5xl font-bold gradient-text mb-2">
+                                <span id="disabilitasPercent">0</span>%
+                            </div>
+                            <div class="text-sm text-gray-600 font-semibold">Penyandang Disabilitas</div>
+                            <div class="progress-bar mt-4">
+                                <div class="progress-fill" id="disabilitasBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-card text-center glow">
+                            <div class="text-5xl font-bold gradient-text mb-2">
+                                <span id="k4Percent">0</span>%
+                            </div>
+                            <div class="text-sm text-gray-600 font-semibold">Ibu Hamil K4 (Rutin Periksa)</div>
+                            <div class="progress-bar mt-4">
+                                <div class="progress-fill" id="k4Bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KB Section -->
+            <section id="kb" class="mb-20 scroll-mt-24">
+                <div class="section-header">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-white title-with-accent">Data Keluarga Berencana</h2>
+                    <p class="text-white/80 mt-2 text-sm lg:text-base">Kontrasepsi dan kelompok kegiatan masyarakat</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+                    <div class="glass-card p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">
+                            💊 Metode Kontrasepsi
+                        </h3>
+                        <div class="chart-container h-[320px]">
+                            <canvas id="kbChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">
+                            👥 Kelompok Kegiatan (Poktan)
+                        </h3>
+                        <div class="chart-container h-[320px]">
+                            <canvas id="poktanChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card p-8 text-center glow">
+                        <div class="text-5xl font-bold gradient-text mb-3">
+                            <span id="totalAkseptorKB">0</span>
+                        </div>
+                        <div class="text-sm text-gray-600 font-semibold">Total Peserta KB Aktif</div>
+                        <div class="stat-badge mt-4">Aktif Menggunakan KB</div>
+                    </div>
+                    
+                    <div class="glass-card p-8 text-center">
+                        <div class="text-5xl font-bold gradient-text mb-3">
+                            <span id="cakupanKBPercent">0</span>%
+                        </div>
+                        <div class="text-sm text-gray-600 font-semibold">Cakupan KB dari PUS</div>
+                        <div class="progress-bar mt-4">
+                            <div class="progress-fill" id="cakupanKBBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card p-8 text-center glow">
+                        <div class="text-5xl font-bold gradient-text mb-3">
+                            <span id="totalPoktan">0</span>
+                        </div>
+                        <div class="text-sm text-gray-600 font-semibold">Kelompok Kegiatan Aktif</div>
+                        <div class="stat-badge mt-4">Komunitas Produktif</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pembangunan Section -->
+            <section id="pembangunan" class="mb-20 scroll-mt-24">
+                <div class="section-header">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-white title-with-accent">Pembangunan Keluarga & Manusia</h2>
+                    <p class="text-white/80 mt-2 text-sm lg:text-base">Indeks pembangunan dan kategori kesejahteraan</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-10 text-center glow">
+                        <h4 class="text-xl font-bold text-gray-800 mb-6">📊 Indeks Pembangunan Keluarga (IKK)</h4>
+                        <div class="text-7xl font-bold gradient-text mb-4">
+                            <span id="ikkScore">0</span>
+                        </div>
+                        <div class="stat-badge text-lg mb-6">
+                            Kategori: <span id="ikkCategory" class="font-bold">-</span>
+                        </div>
+                        <div class="progress-bar" style="height: 16px;">
+                            <div class="progress-fill" id="ikkBar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-6 leading-relaxed">
+                            IKK mengukur kualitas keluarga berdasarkan aspek kesehatan, ekonomi, pendidikan, dan sosial
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-10">
+                        <h4 class="text-xl font-bold text-gray-800 mb-6 text-center">🏘️ Kategori Keluarga</h4>
+                        <div class="space-y-4">
+                            <div class="metric-card flex justify-between items-center p-5">
+                                <span class="font-bold text-gray-700 text-lg">Pra Sejahtera</span>
+                                <span class="text-3xl font-bold gradient-text">
+                                    <span id="praSejahtera">0</span>
+                                </span>
+                            </div>
+                            <div class="metric-card flex justify-between items-center p-5">
+                                <span class="font-bold text-gray-700 text-lg">Sejahtera I</span>
+                                <span class="text-3xl font-bold gradient-text">
+                                    <span id="sejahtera1">0</span>
+                                </span>
+                            </div>
+                            <div class="metric-card flex justify-between items-center p-5">
+                                <span class="font-bold text-gray-700 text-lg">Sejahtera II</span>
+                                <span class="text-3xl font-bold gradient-text">
+                                    <span id="sejahtera2">0</span>
+                                </span>
+                            </div>
+                            <div class="metric-card flex justify-between items-center p-5 glow">
+                                <span class="font-bold text-gray-700 text-lg">Sejahtera III</span>
+                                <span class="text-3xl font-bold gradient-text">
+                                    <span id="sejahtera3">0</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Indikator Stunting -->
+            <section id="indikator" class="mb-20 scroll-mt-24">
+                <div class="glass-card p-10" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95)); backdrop-filter: blur(20px);">
+                    <div class="flex items-center gap-4 mb-8">
+                        <div class="icon-wrapper" style="background: white;">
+                            <span class="text-3xl">⚠️</span>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl lg:text-4xl font-bold text-white">Pencegahan Stunting</h2>
+                            <p class="text-white/90 mt-1 text-sm lg:text-base">Monitoring kesehatan ibu dan anak</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="metric-card text-center" style="background: rgba(255,255,255,0.95);">
+                            <div class="text-5xl font-bold mb-3" style="background: linear-gradient(135deg, #ef4444, #dc2626); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                                <span id="balitaStunting">0</span>
+                            </div>
+                            <div class="text-sm text-gray-700 font-semibold">Balita Stunting</div>
+                        </div>
+                        <div class="metric-card text-center" style="background: rgba(255,255,255,0.95);">
+                            <div class="text-5xl font-bold mb-3" style="background: linear-gradient(135deg, #ef4444, #dc2626); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                                <span id="bumilKek">0</span>
+                            </div>
+                            <div class="text-sm text-gray-700 font-semibold">Bumil KEK (Kurang Gizi)</div>
+                        </div>
+                        <div class="metric-card text-center" style="background: rgba(255,255,255,0.95);">
+                            <div class="text-5xl font-bold mb-3" style="background: linear-gradient(135deg, #ef4444, #dc2626); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                                <span id="badutaGiziBuruk">0</span>
+                            </div>
+                            <div class="text-sm text-gray-700 font-semibold">Baduta Gizi Buruk</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8" style="background: rgba(255, 255, 255, 0.95);">
+                        <p class="text-lg font-bold text-red-700 mb-4">🎯 Target Penurunan Stunting 2024</p>
+                        <div class="progress-bar" style="height: 24px; background: rgba(239, 68, 68, 0.2);">
+                            <div id="stuntingBar" class="progress-fill" style="width: 0%; background: linear-gradient(90deg, #ef4444, #dc2626);">
+                                <span class="text-white text-sm font-bold leading-6 px-3">
+                                    Target <span id="targetStunting">18</span>%
+                                </span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-700 mt-4 font-medium">
+                            Status: <span id="stuntingStatus" class="font-bold">-</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="glass-footer text-white py-10">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h3 class="text-xl font-bold mb-2">Rumah Data Kependudukan Desa Cumedak</h3>
+                <p class="text-sm text-gray-300 mb-1">Yunus Purwahadi, Penyuluh KB Kec. Sumberjambe; 2064</p>
+                <p class="text-xs text-gray-400 mt-4">
+                    Didukung oleh Dinkes PPKB Kabupaten Jember & Kemendukbangga/Perwakilan BKKBN Provinsi Jawa Timur
+                </p>
+                <p class="text-xs text-gray-500 mt-4">
+                    Terakhir diperbarui: <span id="lastUpdate" class="font-semibold">-</span>
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ========================================
+        // KONFIGURASI - GANTI URL INI!
+        // ========================================
+        const SPREADSHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxTqmyP8dC5oMJhw1TKKzMlDovMwp67_sBHRt57wdIlYVKjLv91Y9906vHF4I-5eA-Y/exec';
+        
+        // ========================================
+        // VARIABEL GLOBAL
+        // ========================================
+        let chartInstances = {};
+        
+        // ========================================
+        // FUNGSI UNTUK MENGAMBIL DATA DARI SPREADSHEET
+        // ========================================
+        async function fetchDataFromSpreadsheet() {
+            try {
+                const response = await fetch(SPREADSHEET_API_URL);
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                alert('Gagal mengambil data dari spreadsheet. Pastikan URL API sudah benar.');
+                return null;
+            }
+        }
+
+        // ========================================
+        // ANIMATED COUNTER
+        // ========================================
+        function animateCounter(element, target, duration = 2000) {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = Math.round(target).toLocaleString('id-ID');
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.round(current).toLocaleString('id-ID');
+                }
+            }, 16);
+        }
+
+        // ========================================
+        // FUNGSI UNTUK UPDATE UI
+        // ========================================
+        function updateUI(data) {
+            // Animate Summary Cards
+            animateCounter(document.getElementById('totalPenduduk'), data.summary.totalPenduduk);
+            animateCounter(document.getElementById('totalKK'), data.summary.totalKK);
+            animateCounter(document.getElementById('totalPUS'), data.summary.totalPUS);
+            animateCounter(document.getElementById('totalStunting'), data.summary.totalStunting);
+
+            // Update Gender Info
+            animateCounter(document.getElementById('lakiLaki'), data.gender.lakiLaki);
+            animateCounter(document.getElementById('perempuan'), data.gender.perempuan);
+
+            // Update Health Percentages with animated bars
+            const bpjsPercent = data.health.bpjsPercent;
+            const disabilitasPercent = data.health.disabilitasPercent;
+            const k4Percent = data.health.k4Percent;
+            
+            document.getElementById('bpjsPercent').textContent = bpjsPercent;
+            document.getElementById('disabilitasPercent').textContent = disabilitasPercent;
+            document.getElementById('k4Percent').textContent = k4Percent;
+            
+            setTimeout(() => {
+                document.getElementById('bpjsBar').style.width = bpjsPercent + '%';
+                document.getElementById('disabilitasBar').style.width = disabilitasPercent + '%';
+                document.getElementById('k4Bar').style.width = k4Percent + '%';
+            }, 500);
+
+            // Update KB Info
+            animateCounter(document.getElementById('totalAkseptorKB'), data.kb.totalAkseptor);
+            document.getElementById('cakupanKBPercent').textContent = data.kb.cakupanPercent;
+            setTimeout(() => {
+                document.getElementById('cakupanKBBar').style.width = data.kb.cakupanPercent + '%';
+            }, 500);
+            animateCounter(document.getElementById('totalPoktan'), data.poktan.totalActive);
+
+            // Update IKK
+            document.getElementById('ikkScore').textContent = data.pembangunan.ikkScore;
+            document.getElementById('ikkCategory').textContent = data.pembangunan.ikkCategory;
+            setTimeout(() => {
+                document.getElementById('ikkBar').style.width = (data.pembangunan.ikkScore) + '%';
+            }, 500);
+
+            // Update Kategori Keluarga
+            animateCounter(document.getElementById('praSejahtera'), data.pembangunan.praSejahtera);
+            animateCounter(document.getElementById('sejahtera1'), data.pembangunan.sejahtera1);
+            animateCounter(document.getElementById('sejahtera2'), data.pembangunan.sejahtera2);
+            animateCounter(document.getElementById('sejahtera3'), data.pembangunan.sejahtera3);
+
+            // Update Stunting
+            animateCounter(document.getElementById('balitaStunting'), data.stunting.balitaStunting);
+            animateCounter(document.getElementById('bumilKek'), data.stunting.bumilKek);
+            animateCounter(document.getElementById('badutaGiziBuruk'), data.stunting.badutaGiziBuruk);
+            
+            const stuntingPercent = ((data.stunting.balitaStunting / data.summary.totalPenduduk) * 100).toFixed(1);
+            setTimeout(() => {
+                document.getElementById('stuntingBar').style.width = stuntingPercent + '%';
+            }, 500);
+            document.getElementById('targetStunting').textContent = data.stunting.targetPercent;
+            
+            const status = parseFloat(stuntingPercent) > data.stunting.targetPercent ? 
+                '🔴 Di atas target (Perlu ditingkatkan)' : '🟢 Sudah mencapai target';
+            document.getElementById('stuntingStatus').textContent = status;
+
+            // Update Last Update
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString('id-ID');
+        }
+
+        // ========================================
+        // FUNGSI UNTUK MEMBUAT CHARTS
+        // ========================================
+        Chart.register(ChartDataLabels);
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.color = '#4b5563';
+        
+        const commonOptions = {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { 
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: {
+                            size: 12,
+                            weight: '600'
+                        }
+                    }
+                },
+                datalabels: {
+                    color: '#fff',
+                    font: { weight: 'bold', size: 11 },
+                    formatter: (value) => value.toLocaleString('id-ID')
+                }
+            }
+        };
+
+        function createCharts(data) {
+            // Destroy existing charts
+            Object.values(chartInstances).forEach(chart => chart.destroy());
+            chartInstances = {};
+
+            // 1. Gender Chart - Doughnut
+            chartInstances.gender = new Chart(document.getElementById('genderChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['👨 Laki-laki', '👩 Perempuan'],
+                    datasets: [{
+                        data: [data.gender.lakiLaki, data.gender.perempuan],
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(236, 72, 153, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(102, 126, 234, 1)',
+                            'rgba(236, 72, 153, 1)'
+                        ],
+                        borderWidth: 3,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    cutout: '65%',
+                    plugins: {
+                        ...commonOptions.plugins,
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 13,
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Age Chart - Bar
+            chartInstances.age = new Chart(document.getElementById('ageChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.age.labels,
+                    datasets: [{
+                        label: 'Jumlah Jiwa',
+                        data: data.age.values,
+                        backgroundColor: 'rgba(118, 75, 162, 0.8)',
+                        borderColor: 'rgba(118, 75, 162, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        hoverBackgroundColor: 'rgba(102, 126, 234, 0.9)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { 
+                            color: '#fff', 
+                            anchor: 'center',
+                            align: 'center',
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grid: { 
+                                color: 'rgba(0,0,0,0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: { weight: '600' }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { weight: '600' }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. Education Chart
+            chartInstances.edu = new Chart(document.getElementById('eduChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.education.labels,
+                    datasets: [{
+                        data: data.education.values,
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(236, 72, 153, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(99, 102, 241, 0.8)'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { 
+                            color: '#fff',
+                            anchor: 'center',
+                            align: 'center',
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        y: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // 4. Job Chart
+            chartInstances.job = new Chart(document.getElementById('jobChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.jobs.labels,
+                    datasets: [{
+                        data: data.jobs.values,
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { 
+                            color: '#fff',
+                            anchor: 'end',
+                            align: 'top',
+                            offset: 4,
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 5. KB Chart
+            chartInstances.kb = new Chart(document.getElementById('kbChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.kb.methods.labels,
+                    datasets: [{
+                        data: data.kb.methods.values,
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(236, 72, 153, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(99, 102, 241, 0.8)',
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(168, 85, 247, 0.8)',
+                            'rgba(59, 130, 246, 0.8)'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { 
+                            color: '#fff',
+                            anchor: 'end',
+                            align: 'top',
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // 6. Poktan Chart
+            chartInstances.poktan = new Chart(document.getElementById('poktanChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.poktan.labels,
+                    datasets: [{
+                        label: 'Keaktifan Anggota',
+                        data: data.poktan.values,
+                        backgroundColor: [
+                            'rgba(139, 92, 246, 0.8)',
+                            'rgba(167, 139, 250, 0.8)',
+                            'rgba(196, 181, 253, 0.8)',
+                            'rgba(221, 214, 254, 0.8)',
+                            'rgba(237, 233, 254, 0.8)'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { 
+                            color: '#fff',
+                            anchor: 'end',
+                            align: 'top',
+                            font: { weight: 'bold', size: 10 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ========================================
+        // SMOOTH SCROLL
+        // ========================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ========================================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // ========================================
+        async function init() {
+            const data = await fetchDataFromSpreadsheet();
+            
+            if (data) {
+                updateUI(data);
+                createCharts(data);
+                
+                // Hide loading overlay with fade
+                setTimeout(() => {
+                    document.getElementById('loadingOverlay').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                    }, 500);
+                }, 1500);
+            } else {
+                document.getElementById('loadingOverlay').innerHTML = 
+                    '<div class="text-center"><div class="text-white text-xl font-bold mb-4">❌ Gagal memuat data!</div><p class="text-white/80">Silakan periksa konfigurasi URL API</p></div>';
+            }
+        }
+
+        // Jalankan saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', init);
+
+        // Auto refresh setiap 5 menit
+        setInterval(init, 300000);
+    </script>
+</body>
+</html>
